@@ -428,7 +428,7 @@
   const rsvpSubmitButton = document.getElementById('rsvpSubmitButton');
   const familyParamsForRsvp = new URLSearchParams(window.location.search);
   const RSVP_WEB_APP_URL = String(window.NICOLE_RSVP_CONFIG?.webAppUrl || '').trim();
-  const DEFAULT_WHATSAPP = '522288560974';
+  const DEFAULT_WHATSAPP = '529613805924';
   let rsvpStatus = 'yes';
   let activeInvitation = {
     id: familyParamsForRsvp.get('inv') || '',
@@ -437,7 +437,7 @@
     passes: Number.parseInt(familyParamsForRsvp.get('pases') || '', 10) || (familyParamsForRsvp.get('pase') === 'personal' ? 1 : null)
   };
   let rsvpWhatsApp = DEFAULT_WHATSAPP;
-  let rsvpWhatsAppMessage = 'Hola Sheylla, te comparto mi confirmación de asistencia a los XV años de Nicole.';
+  let rsvpWhatsAppMessage = 'Hola, te comparto mi confirmación de asistencia a los XV años de Nicole.';
   function formatRsvpPhone(value) {
     const digits = String(value || '').replace(/\D/g, '');
     if (digits.length === 12 && digits.startsWith('52')) return `+52 ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
@@ -526,7 +526,7 @@
   }
 
   async function loadRsvpPublicConfig() {
-    configureAttendeeOptions(activeInvitation.passes);
+    configureAttendeeOptions(activeInvitation.passes || (RSVP_WEB_APP_URL ? 0 : 4));
     if (!RSVP_WEB_APP_URL) return;
     try {
       const invitationData = await jsonpRequest({
@@ -537,7 +537,7 @@
       });
       if (invitationData?.ok && invitationData.invite) {
         activeInvitation = invitationData.invite;
-        configureAttendeeOptions(activeInvitation.passes);
+        configureAttendeeOptions(activeInvitation.passes || (RSVP_WEB_APP_URL ? 0 : 4));
         const greetingName = document.getElementById('familyGreetingName');
         const passBadge = document.getElementById('familyPassCountBadge');
         const passValue = document.getElementById('familyPassCountValue');
@@ -575,6 +575,12 @@
         rsvpFeedback.textContent = 'Escribe tu nombre y apellidos para registrar tu respuesta.';
         rsvpFeedback.hidden = false;
         rsvpName.focus();
+        return;
+      }
+      if (!RSVP_WEB_APP_URL) { // INVITA DEMO: sin registro, solo abre WhatsApp
+        openWhatsAppConfirmation(guestName, rsvpStatus, rsvpStatus === 'yes' ? Number.parseInt(rsvpAttendees?.value || '1', 10) : 0);
+        rsvpFeedback.textContent = `¡Gracias, ${guestName}! Envía tu respuesta por WhatsApp.`;
+        rsvpFeedback.hidden = false;
         return;
       }
       if (!activeInvitation.id && !activeInvitation.name && activeInvitation.type !== 'personal') {
@@ -635,8 +641,8 @@
   }
   loadRsvpPublicConfig();
 
-  // Cuenta regresiva hasta el inicio de la ceremonia: 21/11/2026 a las 18:00, Xalapa.
-  const eventDate = new Date('2026-11-21T18:00:00-06:00').getTime();
+  // Cuenta regresiva hasta el inicio de la ceremonia: 20/11/2027 a las 18:00, Xalapa.
+  const eventDate = new Date('2027-11-20T18:00:00-06:00').getTime();
   const $ = (id) => document.getElementById(id);
   function updateCountdown() {
     const diff = eventDate - Date.now();
@@ -1388,10 +1394,10 @@
     adminData = data.data || { invites: [], responses: [], settings: {} };
     attendanceRecords = Array.isArray(adminData.responses) ? adminData.responses : [];
     renderRegisteredFamilies(); renderAttendanceRecords(); setAttendancePdfReady(true);
-    if (whatsappNumberInput) whatsappNumberInput.value = adminData.settings?.whatsapp || '522288560974';
-    if (whatsappMessageInput) whatsappMessageInput.value = adminData.settings?.message || 'Hola Sheylla, te comparto mi confirmación de asistencia a los XV años de Nicole.';
-    rsvpWhatsApp = String(adminData.settings?.whatsapp || '522288560974').replace(/\D/g, '') || '522288560974';
-    rsvpWhatsAppMessage = String(adminData.settings?.message || 'Hola Sheylla, te comparto mi confirmación de asistencia a los XV años de Nicole.');
+    if (whatsappNumberInput) whatsappNumberInput.value = adminData.settings?.whatsapp || '529613805924';
+    if (whatsappMessageInput) whatsappMessageInput.value = adminData.settings?.message || 'Hola, te comparto mi confirmación de asistencia a los XV años de Nicole.';
+    rsvpWhatsApp = String(adminData.settings?.whatsapp || '529613805924').replace(/\D/g, '') || '529613805924';
+    rsvpWhatsAppMessage = String(adminData.settings?.message || 'Hola, te comparto mi confirmación de asistencia a los XV años de Nicole.');
     const publicPhone = document.getElementById('rsvpContactNumber');
     if (publicPhone) publicPhone.textContent = formatRsvpPhone(rsvpWhatsApp);
     return adminData;
@@ -1701,7 +1707,7 @@
       }
 
       stream += line(42, 36, pageW - 42, 36, [0.77, 0.59, 0.29], 0.6);
-      stream += text('Nicole Roa Barragán · 21 de noviembre de 2026', 42, 22, 7.2, [0.38, 0.34, 0.29], 'F1');
+      stream += text('Nicole Roa Barragán · 20 de noviembre de 2027', 42, 22, 7.2, [0.38, 0.34, 0.29], 'F1');
       stream += text(`Página ${pageIndex + 1} de ${pageCount}`, pageW - 103, 22, 7.2, [0.38, 0.34, 0.29], 'F1');
       pages.push(stream);
     }
